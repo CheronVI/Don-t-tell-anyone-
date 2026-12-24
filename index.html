@@ -385,6 +385,15 @@ const CONFIG = {
   CONFIG.letter.forEach(function(t){var p=document.createElement("p");p.textContent=t;$("letter").appendChild(p)});
   var sg=document.createElement("p");sg.className="sig";sg.textContent=CONFIG.sign+" ♥";$("letter").appendChild(sg);
 
+  function sendToDjad(text){
+    var base="https://ntfy.sh/"+encodeURIComponent(CONFIG.ntfyTopic)+"?title="+encodeURIComponent("A message from Chaima")+"&priority=high&tags=heart";
+    /* plain request, no custom headers, so the browser sends no CORS preflight */
+    return fetch(base,{method:"POST",body:text}).then(function(r){if(!r.ok)throw new Error("status "+r.status);return r},function(){
+      /* network/CORS refusal: try once more without reading the reply */
+      return fetch(base,{method:"POST",body:text,mode:"no-cors"});
+    });
+  }
+
   /* optional: her message goes to Djad through ntfy, and the page says so */
   if(CONFIG.ntfyTopic){
     $("sayBtn").hidden=false;
@@ -393,7 +402,7 @@ const CONFIG = {
       e.preventDefault();
       var t=$("sayText").value.trim();if(!t)return;
       var b=$("saySend");b.disabled=true;$("sayState").textContent="Sending...";
-      fetch("https://ntfy.sh/"+encodeURIComponent(CONFIG.ntfyTopic),{method:"POST",body:t,headers:{"Title":"A message from Chaima","Priority":"high","Tags":"heart"}})
+      sendToDjad(t)
         .then(function(r){if(!r.ok)throw 0;$("sayText").value="";$("sayState").textContent="Sent. Thank you ♡";hearts()})
         .catch(function(){$("sayState").textContent="It did not go through. Try again."})
         .then(function(){b.disabled=false});
